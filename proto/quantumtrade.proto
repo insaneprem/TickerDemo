@@ -1,0 +1,84 @@
+syntax = "proto3";
+package quantumtrade;
+
+service MatchingEngine {
+  rpc SubmitOrder(SubmitOrderRequest) returns (OrderResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (OrderResponse);
+  rpc GetDepth(DepthRequest) returns (DepthResponse);
+}
+
+enum OrderSide {
+  BID = 0;
+  ASK = 1;
+}
+
+enum OrderType {
+  LIMIT = 0;
+  MARKET = 1;
+}
+
+enum OrderStatus {
+  REJECTED = 0;
+  NEW = 1;
+  PARTIALLY_FILLED = 2;
+  FILLED = 3;
+  CANCELLED = 4;
+}
+
+message SubmitOrderRequest {
+  string request_id = 1;
+  uint64 user_id = 2;
+  string symbol = 3;
+  OrderSide side = 4;
+  OrderType type = 5;
+  string price = 6;
+  string quantity = 7;
+  uint64 timestamp = 8;
+}
+
+message CancelOrderRequest {
+  string request_id = 1;
+  uint64 user_id = 2;
+  string symbol = 3;
+  uint64 order_id = 4;
+  uint64 timestamp = 5;
+}
+
+message DepthRequest {
+  string symbol = 1;
+  int32 levels = 2;
+}
+
+message TradeEvent {
+  uint64 trade_id = 1;
+  string symbol = 2;
+  string price = 3;
+  string quantity = 4;
+  bool is_buyer_maker = 5;
+  uint64 timestamp = 6;
+  uint64 buyer_order_id = 7;
+  uint64 seller_order_id = 8;
+  uint64 buyer_user_id = 9;
+  uint64 seller_user_id = 10;
+}
+
+message OrderResponse {
+  uint64 order_id = 1;
+  OrderStatus status = 2;
+  string filled_quantity = 3;
+  string remaining_quantity = 4;
+  repeated TradeEvent trades = 5;
+  string error_message = 6;
+}
+
+message DepthLevel {
+  string price = 1;
+  string quantity = 2;
+}
+
+message DepthResponse {
+  string symbol = 1;
+  repeated DepthLevel bids = 2;
+  repeated DepthLevel asks = 3;
+  uint64 timestamp = 4;
+}
